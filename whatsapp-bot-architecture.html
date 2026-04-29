@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Bot System Architecture</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #58a6ff;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(88, 166, 255, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #8b949e;
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+
+        .diagram-container {
+            background: rgba(22, 27, 34, 0.8);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 
+                0 0 40px rgba(88, 166, 255, 0.1),
+                0 0 80px rgba(88, 166, 255, 0.05),
+                inset 0 0 60px rgba(88, 166, 255, 0.02);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #8b949e;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-color.users { background: linear-gradient(135deg, #238636, #2ea043); }
+        .legend-color.bot { background: linear-gradient(135deg, #1f6feb, #388bfd); }
+        .legend-color.database { background: linear-gradient(135deg, #8957e9, #a371f7); }
+        .legend-color.admin { background: linear-gradient(135deg, #db6d28, #f0883e); }
+        .legend-color.userpanel { background: linear-gradient(135deg, #d29922, #e3b341); }
+    </style>
+</head>
+<body>
+    <h1>📱 WhatsApp Bot System Architecture</h1>
+    <p class="subtitle">Modern SaaS Infrastructure Design</p>
+    
+    <div class="diagram-container">
+        <div class="mermaid">
+flowchart TB
+    subgraph Users["👥 Users (Clients)"]
+        U1[("📱 Mobile User")]
+        U2[("💻 Desktop User")]
+        U3[("🌐 Web User")]
+    end
+
+    subgraph WhatsApp["🔷 WhatsApp Bot API"]
+        WA[("⚡ Bot Gateway")]
+        WH[("🔄 Webhook Handler")]
+        PROC[("🤖 Message Processor")]
+    end
+
+    subgraph Database["🗄️ Central Database"]
+        DB[("💾 Primary Database<br/>(SQL/NoSQL)")]
+        CACHE[("⚡ Cache Layer")]
+    end
+
+    subgraph Admin["🎛️ Admin Panel"]
+        AP[("🖥️ Web Dashboard")]
+        ANALYTICS[("📊 Analytics")]
+        CONTROLS[("🎮 Control Center")]
+    end
+
+    subgraph UserPanel["👤 User Panel"]
+        UP[("🌐 Frontend Interface")]
+        PROFILE[("👤 User Profile")]
+        HISTORY[("📜 Message History")]
+    end
+
+    %% User to WhatsApp flows
+    U1 -->|"📨 Send Message"| WA
+    U2 -->|"📨 Send Message"| WA
+    U3 -->|"📨 Send Message"| WA
+
+    %% WhatsApp internal flows
+    WA -->|"🔗 Route"| WH
+    WH -->|"⚙️ Process"| PROC
+
+    %% WhatsApp to Database
+    PROC -->|"💾 Store/Retrieve"| DB
+    PROC -->|"⚡ Quick Access"| CACHE
+
+    %% Database bidirectional with Admin
+    DB <-->|"📝 Read/Write Control"| AP
+    DB <-->|"📊 Analytics Data"| ANALYTICS
+    DB <-->|"🎮 System Controls"| CONTROLS
+
+    %% Database to User Panel
+    DB -->|"📤 Data Display"| UP
+    CACHE -->|"⚡ Fast Load"| UP
+    UP -->|"👤 Profile Data"| PROFILE
+    UP -->|"📜 History View"| HISTORY
+
+    %% Admin internal connections
+    AP --- ANALYTICS
+    AP --- CONTROLS
+
+    %% Styling
+    classDef users fill:#238636,stroke:#2ea043,stroke-width:2px,color:#fff,text-shadow:0 0 10px rgba(46,160,67,0.5)
+    classDef whatsapp fill:#1f6feb,stroke:#388bfd,stroke-width:2px,color:#fff,text-shadow:0 0 10px rgba(56,139,253,0.5)
+    classDef database fill:#8957e9,stroke:#a371f7,stroke-width:2px,color:#fff,text-shadow:0 0 10px rgba(163,113,247,0.5)
+    classDef admin fill:#db6d28,stroke:#f0883e,stroke-width:2px,color:#fff,text-shadow:0 0 10px rgba(240,136,62,0.5)
+    classDef userpanel fill:#d29922,stroke:#e3b341,stroke-width:2px,color:#fff,text-shadow:0 0 10px rgba(227,179,65,0.5)
+
+    class U1,U2,U3 users
+    class WA,WH,PROC whatsapp
+    class DB,CACHE database
+    class AP,ANALYTICS,CONTROLS admin
+    class UP,PROFILE,HISTORY userpanel
+
+    linkStyle 0,1,2 stroke:#2ea043,stroke-width:2px,fill:none
+    linkStyle 3,4 stroke:#388bfd,stroke-width:2px,fill:none
+    linkStyle 5,6 stroke:#a371f7,stroke-width:2px,fill:none
+    linkStyle 7,8,9 stroke:#f0883e,stroke-width:2px,fill:none
+    linkStyle 10,11,12 stroke:#e3b341,stroke-width:2px,fill:none
+        </div>
+    </div>
+
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-color users"></div>
+            <span>Users</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color bot"></div>
+            <span>WhatsApp Bot API</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color database"></div>
+            <span>Central Database</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color admin"></div>
+            <span>Admin Panel</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color userpanel"></div>
+            <span>User Panel</span>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+                padding: 20,
+                nodeSpacing: 50,
+                rankSpacing: 80
+            },
+            themeVariables: {
+                primaryColor: '#1f6feb',
+                primaryTextColor: '#fff',
+                primaryBorderColor: '#388bfd',
+                lineColor: '#58a6ff',
+                secondaryColor: '#238636',
+                tertiaryColor: '#0d1117'
+            }
+        });
+    </script>
+</body>
+</html>
